@@ -1,0 +1,46 @@
+import streamlit as st
+
+# --- Helper Functions ---
+def extract_numbers(text):
+    # Support comma-separated or newline-separated numbers
+    text = text.replace(',', '\n')
+    lines = text.splitlines()
+    numbers = []
+    for line in lines:
+        try:
+            num = float(line.strip())
+            numbers.append(num)
+        except ValueError:
+            continue  # skip non-number lines
+    return numbers
+
+def calculate_sum(numbers):
+    return sum(numbers)
+
+def calculate_average(numbers):
+    return sum(numbers) / len(numbers) if numbers else 0
+
+# --- Streamlit UI ---
+st.set_page_config(page_title="Number File Processor", page_icon="📊")
+st.title("📊 Number File Processor")
+st.write("Upload a `.txt` file containing numbers (comma or newline separated).")
+
+uploaded_file = st.file_uploader("Choose a number file", type=["txt"])
+
+if uploaded_file:
+    content = uploaded_file.read().decode("utf-8")
+    st.subheader("📄 File Content")
+    st.text_area("Raw Text", value=content, height=150)
+
+    numbers = extract_numbers(content)
+
+    if numbers:
+        total_sum = calculate_sum(numbers)
+        average = calculate_average(numbers)
+
+        st.subheader("📈 Results")
+        st.write(f"🔢 Total Numbers: {len(numbers)}")
+        st.write(f"➕ Sum: {total_sum}")
+        st.write(f"📏 Average: {round(average, 2)}")
+    else:
+        st.warning("No valid numbers found in the file.")
